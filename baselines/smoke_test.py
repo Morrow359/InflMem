@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -36,7 +37,7 @@ from baselines import (  # noqa: E402
 )
 
 
-SUPPORTED_METHODS = ("MemoryBank",)
+SUPPORTED_METHODS = ("MemoryBank", "CausalWriter")
 
 # A tiny but information-rich dialogue so retrieval has something to find.
 PRIOR_DIALOGUE = (
@@ -99,8 +100,39 @@ def smoke_memorybank(args: argparse.Namespace) -> SmokeResult:
     return _check_context(method, ctx)
 
 
+CAUSAL_PRIOR_DIALOGUE = (
+    "User: I prefer cooking classes that are lively and social.\n"
+    "Assistant: Have you considered a small dinner party?\n"
+    "User: Yes, that sounds good.\n"
+    "Assistant: Maybe you could also try a technique-focused class.\n"
+    "User: I'm looking for a class that focuses on technique instead; "
+    "I no longer prefer social cooking classes.\n"
+)
+CAUSAL_USER_QUESTION = "Which cooking class would suit the user?"
+
+
+def smoke_causalwriter(args: argparse.Namespace) -> SmokeResult:
+    method = "CausalWriter"
+    with tempfile.TemporaryDirectory() as tmp:
+        eval_config = build_baseline_eval_config(
+            method=method,
+            top_k=args.top_k,
+            save_root=Path(tmp),
+        )
+        try:
+            ctx = build_baseline_context(CAUSAL_PRIOR_DIALOGUE, CAUSAL_USER_QUESTION, eval_config)
+        except Exception as exc:  # noqa: BLE001
+            return SmokeResult(
+                method,
+                SmokeResult.FAIL,
+                f"build_baseline_context raised {type(exc).__name__}: {exc}",
+            )
+        return _check_context(method, ctx)
+
+
 _RUNNERS = {
     "MemoryBank": smoke_memorybank,
+    "CausalWriter": smoke_causalwriter,
 }
 
 

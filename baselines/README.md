@@ -26,6 +26,19 @@ from baselines import BASELINE_METHODS, build_baseline_context, build_baseline_e
 Each memory baseline has a default evaluation config in `configs/<Method>.json`.
 Override at runtime with `--memory-baseline-config` or `--memory-config`.
 
+## CausalWriter adaptation baseline
+
+`CausalWriter` (`causal_writer.py`, config `configs/CausalWriter.json`) is an
+extra, observable-only adaptation of the InflMem causal memory writer. It runs
+offline (no LLM/embedding API) and is not part of the default nine. See
+`CAUSAL_WRITER.md` for the component mapping, degraded-proxy caveats and
+configuration fields. Run it explicitly:
+
+```bash
+python -m baselines.smoke_test --method CausalWriter
+./scripts/run_benchmark.sh --methods CausalWriter --tasks valid_memory_selection --limit 5
+```
+
 ## Extra MemZero control baselines
 
 These are **not** in the default nine. Construction and the on-disk store stay

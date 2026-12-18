@@ -1,0 +1,22 @@
+{
+  "method": "CausalWriter",
+  "top_k": 10,
+  "save_root": "output_data/baseline_eval_memory",
+  "control": {
+    "half_life_turns": 24.0,
+    "independent_weight": 0.80,
+    "soft_cue_weight": 0.55,
+    "dependent_weight": 0.14,
+    "claim_weight": 0.45,
+    "confidence_scale": 2.5,
+    "durable_threshold": 0.75,
+    "hedged_threshold": 0.35,
+    "min_independent_share_for_durable": 0.60,
+    "topic_overlap_threshold": 0.25,
+    "supersede_overlap_threshold": 0.20,
+    "accept_max_words": 25,
+    "accept_max_content_tokens": 6,
+    "include_outdated": false,
+    "persist_ledger": true
+  }
+}
